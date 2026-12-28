@@ -7,7 +7,7 @@ import EmptyState from '../components/ui/EmptyState'
 import BookingCard from '../components/booking/BookingCard'
 import ReviewForm from '../components/reviews/ReviewForm'
 import { useAuth } from '../contexts/AuthContext'
-import { getMyBookings, cancelBooking } from '../services/bookingService'
+import { getMyBookings, cancelBooking, getMyReviewedBookingIds } from '../services/bookingService'
 
 const TABS = [
   { key: 'upcoming', label: 'Upcoming', statuses: ['pending', 'confirmed'] },
@@ -22,6 +22,7 @@ export default function MyBookings() {
   const [tab, setTab] = useState('upcoming')
   const [cancellingId, setCancellingId] = useState(null)
   const [reviewTarget, setReviewTarget] = useState(null)
+  const [reviewed, setReviewed] = useState(new Set())
 
   async function load() {
     setStatus('loading')
@@ -30,6 +31,8 @@ export default function MyBookings() {
       setStatus('error')
       return
     }
+    const { data: reviewedIds } = await getMyReviewedBookingIds(user.id)
+    setReviewed(reviewedIds)
     setBookings(data)
     setStatus('success')
   }
@@ -96,6 +99,7 @@ export default function MyBookings() {
               onCancel={handleCancel}
               onReview={setReviewTarget}
               cancelling={cancellingId === b.id}
+              reviewed={reviewed.has(b.id)}
             />
           ))}
         </div>

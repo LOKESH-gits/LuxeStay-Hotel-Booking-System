@@ -11,6 +11,40 @@ frontend, Supabase (Postgres + Auth) on the backend, deployed to Vercel.
 
 ---
 
+## Demo mode & demo accounts (works with no setup)
+
+If `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` are **not** set (the default on a fresh
+Vercel deploy), LuxeStay runs against a built-in, Supabase-compatible demo backend
+(`src/lib/demo/`) that persists to the browser's `localStorage`. Bookings, cancellations,
+reviews, profile edits and every admin change survive page reloads. The footer has a
+**Reset demo data** link. Set both Supabase variables to switch to the real backend; set
+`VITE_DEMO_MODE=true` to force demo mode.
+
+One-click role logins are on the **/login** page:
+
+| Role | Name | Email | Password | Lands on |
+|---|---|---|---|---|
+| Admin | Lokesh B | `lokesh.admin@luxestay.demo` | `Lokesh@Admin1` | `/admin` dashboard |
+| Guest | Lokesh B | `lokesh.user@luxestay.demo` | `Lokesh@User1` | My Bookings (upcoming, completed, cancelled) |
+| VIP Traveller | Loki | `loki.vip@luxestay.demo` | `Loki@Vip1` | My Bookings (5 stays) |
+| New Guest | LB | `lb.newbie@luxestay.demo` | `LB@Newbie1` | Empty account — try a first booking |
+
+Seeded data: 10 hotels, 40 rooms, 5 coupons (try `LOKESH10`), 22 bookings across every status,
+6 reviews. Seeded confirmations open at e.g. `/confirmation/LX-LOKESH02` while signed in as that guest.
+
+> Demo passwords live in plain text in the visitor's own browser storage. That is fine for a
+> throw-away demo and must never be reused for real authentication.
+
+### Screenshots
+
+`npm i -D playwright && npx playwright install chromium`, then `npm run build && npm run preview`
+and `npm run screenshots` (or `BASE_URL=https://luxestay-hotel-booking-system.vercel.app npm run screenshots`)
+regenerates `docs/screenshots/`: homepage, search results, hotel details + room selection,
+booking, confirmation, admin dashboard. All photos are local files in `public/images/rooms/`,
+mapped to hotels and rooms in `src/lib/images.js` (`npm run verify:images` checks they exist).
+
+---
+
 ## 1. Architecture
 
 ```
@@ -40,7 +74,7 @@ src/
 │   └── ui/           PageLoader, EmptyState, ErrorState, Modal
 ├── contexts/         AuthContext, ThemeContext
 ├── layouts/          MainLayout, AdminLayout
-├── lib/              supabaseClient.js
+├── lib/              supabaseClient.js, images.js, demo/ (demoClient, seed, accounts)
 ├── pages/
 │   ├── admin/        Dashboard, Hotels, Rooms, Bookings, Users, Offers, Reviews, Settings
 │   └── (public)      Landing, Login, Register, ForgotPassword, Search, HotelDetails,

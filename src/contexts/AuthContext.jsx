@@ -17,26 +17,39 @@ export function AuthProvider({ children }) {
     setProfile(data ?? null)
   }, [])
 
+  // Apply user + profile together so route guards never see a signed-in user
+  // whose profile (and therefore is_admin flag) has not loaded yet.
+  const applySession = useCallback(
+    async (session) => {
+      const nextUser = session?.user ?? null
+      if (nextUser) await loadProfile(nextUser.id)
+      else setProfile(null)
+      setUser(nextUser)
+    },
+    [loadProfile]
+  )
+
   useEffect(() => {
     let mounted = true
 
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       if (!mounted) return
-      setUser(session?.user ?? null)
-      await loadProfile(session?.user?.id)
-      setLoading(false)
+      await applySession(session)
+      if (mounted) setLoading(false)
     })
 
-    const { data: listener } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      setUser(session?.user ?? null)
-      await loadProfile(session?.user?.id)
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Defer: awaiting Supabase calls directly inside this callback can deadlock the client.
+      setTimeout(() => {
+        if (mounted) applySession(session)
+      }, 0)
     })
 
     return () => {
       mounted = false
       listener?.subscription?.unsubscribe()
     }
-  }, [loadProfile])
+  }, [applySession])
 
   async function signUp({ fullName, email, password }) {
     const { data, error } = await supabase.auth.signUp({
@@ -49,11 +62,14 @@ export function AuthProvider({ children }) {
 
   async function signIn({ email, password }) {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    if (!error) await applySession(data.session)
     return { data, error }
   }
 
   async function signOut() {
     await supabase.auth.signOut()
+    setProfile(null)
+    setUser(null)
   }
 
   async function sendPasswordReset(email) {

@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom'
 import { Star, MapPin } from 'lucide-react'
 import { formatCurrency } from '../../utils/format'
 
-export default function HotelCard({ hotel, startingPrice }) {
+export default function HotelCard({ hotel, startingPrice, query = '' }) {
   return (
     <Link
-      to={`/hotel/${hotel.slug}`}
+      to={`/hotel/${hotel.slug}${query}`}
       className="group flex flex-col overflow-hidden rounded-xl2 border border-ink-100/60 bg-ivory-100 shadow-card transition hover:shadow-lift dark:border-ink-600 dark:bg-ink-700"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">

@@ -116,7 +116,7 @@ export default function BookingConfirmation() {
               couponCode={booking.coupon_code}
             />
             <p className="mt-3 text-center text-xs text-ink-400 dark:text-ivory-400/60">
-              Payment: Pay at hotel · Status: {booking.payment_status.replace('_', ' ')}
+              Payment: Pay at hotel · Status: {booking.payment_status.replace(/_/g, ' ')}
             </p>
           </div>
         </div>

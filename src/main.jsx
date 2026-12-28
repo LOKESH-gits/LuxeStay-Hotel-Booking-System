@@ -5,7 +5,10 @@ import { Toaster } from 'react-hot-toast'
 import App from './App.jsx'
 import { AuthProvider } from './contexts/AuthContext.jsx'
 import { ThemeProvider } from './contexts/ThemeContext.jsx'
+import { installImageFallback } from './lib/images.js'
 import './index.css'
+
+installImageFallback()
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

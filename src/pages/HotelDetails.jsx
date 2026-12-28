@@ -7,7 +7,8 @@ import EmptyState from '../components/ui/EmptyState'
 import RoomCard from '../components/rooms/RoomCard'
 import ReviewCard from '../components/reviews/ReviewCard'
 import { getHotelBySlug, getRoomsForHotel, getHotelReviews } from '../services/hotelService'
-import { todayISO, addDaysISO } from '../utils/format'
+import { checkRoomAvailability } from '../services/bookingService'
+import { todayISO, addDaysISO, formatDate } from '../utils/format'
 
 export default function HotelDetails() {
   const { slug } = useParams()
@@ -20,6 +21,7 @@ export default function HotelDetails() {
   const [reviews, setReviews] = useState([])
   const [activeImage, setActiveImage] = useState(0)
   const [selectedRoom, setSelectedRoom] = useState(null)
+  const [availability, setAvailability] = useState({}) // roomId -> boolean
 
   const checkIn = searchParams.get('checkIn') || todayISO()
   const checkOut = searchParams.get('checkOut') || addDaysISO(todayISO(), 2)
@@ -50,14 +52,43 @@ export default function HotelDetails() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug])
 
+  const datesValid = checkOut > checkIn && checkIn >= todayISO()
+
+  useEffect(() => {
+    let cancelled = false
+    if (!rooms.length || !datesValid) {
+      setAvailability({})
+      return undefined
+    }
+    Promise.all(rooms.map((r) => checkRoomAvailability(r.id, checkIn, checkOut))).then((results) => {
+      if (cancelled) return
+      const map = {}
+      rooms.forEach((r, i) => { map[r.id] = results[i].available })
+      setAvailability(map)
+    })
+    return () => { cancelled = true }
+  }, [rooms, checkIn, checkOut, datesValid])
+
+  function roomProblem(room) {
+    if (guests > room.capacity) return `Sleeps up to ${room.capacity} — you have ${guests} guests`
+    if (availability[room.id] === false) return 'Sold out for these dates'
+    return null
+  }
+
+  useEffect(() => {
+    if (selectedRoom && roomProblem(selectedRoom)) setSelectedRoom(null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [availability, guests])
+
   function updateDates(key, value) {
     const next = new URLSearchParams(searchParams)
     next.set(key, value)
+    if (key === 'checkIn' && value >= checkOut) next.set('checkOut', addDaysISO(value, 1))
     setSearchParams(next, { replace: true })
   }
 
   function handleContinue() {
-    if (!selectedRoom) return
+    if (!selectedRoom || !datesValid) return
     const params = new URLSearchParams({
       room: selectedRoom.id,
       checkIn,
@@ -197,6 +228,7 @@ export default function HotelDetails() {
                   room={room}
                   selected={selectedRoom?.id === room.id}
                   onSelect={setSelectedRoom}
+                  problem={roomProblem(room)}
                 />
               ))}
             </div>
@@ -221,7 +253,7 @@ export default function HotelDetails() {
             <h3 className="font-display text-base font-semibold text-ink-800 dark:text-ivory-100">Your stay</h3>
             <div className="flex justify-between text-sm text-ink-500 dark:text-ivory-300">
               <span>Dates</span>
-              <span>{checkIn} → {checkOut}</span>
+              <span>{formatDate(checkIn)} → {formatDate(checkOut)}</span>
             </div>
             <div className="flex justify-between text-sm text-ink-500 dark:text-ivory-300">
               <span>Guests</span>
@@ -231,10 +263,13 @@ export default function HotelDetails() {
               <span>Room</span>
               <span>{selectedRoom ? `${selectedRoom.room_type}` : 'Not selected'}</span>
             </div>
-            <button onClick={handleContinue} disabled={!selectedRoom} className="btn-primary mt-2 w-full">
+            <button onClick={handleContinue} disabled={!selectedRoom || !datesValid} className="btn-primary mt-2 w-full">
               Continue to book
             </button>
-            {!selectedRoom && (
+            {!datesValid && (
+              <p className="text-center text-xs text-red-600">Check-out must be after check-in, and check-in cannot be in the past.</p>
+            )}
+            {!selectedRoom && datesValid && (
               <p className="text-center text-xs text-ink-400 dark:text-ivory-400/60">Select a room above to continue.</p>
             )}
           </div>

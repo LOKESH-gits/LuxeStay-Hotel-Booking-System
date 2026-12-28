@@ -1,18 +1,23 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MapPin, Calendar, Users, Search } from 'lucide-react'
 import { todayISO, addDaysISO } from '../../utils/format'
 
 export default function SearchPanel({ className = '' }) {
   const navigate = useNavigate()
-  const [destination, setDestination] = useState('')
-  const [checkIn, setCheckIn] = useState(todayISO())
-  const [checkOut, setCheckOut] = useState(addDaysISO(todayISO(), 2))
-  const [guests, setGuests] = useState(2)
+  const [params] = useSearchParams()
+  const [destination, setDestination] = useState(params.get('city') || '')
+  const [checkIn, setCheckIn] = useState(params.get('checkIn') || todayISO())
+  const [checkOut, setCheckOut] = useState(params.get('checkOut') || addDaysISO(todayISO(), 2))
+  const [guests, setGuests] = useState(Number(params.get('guests')) || 2)
   const [error, setError] = useState('')
 
   function handleSubmit(e) {
     e.preventDefault()
+    if (!checkIn || !checkOut || checkIn < todayISO()) {
+      setError('Please choose valid future dates.')
+      return
+    }
     if (checkOut <= checkIn) {
       setError('Check-out date must be after check-in date.')
       return

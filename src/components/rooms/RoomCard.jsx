@@ -1,7 +1,7 @@
 import { Users, BedDouble } from 'lucide-react'
 import { formatCurrency } from '../../utils/format'
 
-export default function RoomCard({ room, onSelect, selected }) {
+export default function RoomCard({ room, onSelect, selected, problem }) {
   return (
     <div
       className={`flex flex-col gap-4 rounded-xl2 border p-4 transition sm:flex-row ${
@@ -47,9 +47,16 @@ export default function RoomCard({ room, onSelect, selected }) {
             </p>
             <p className="text-[11px] text-ink-400 dark:text-ivory-400/60">per night, taxes extra</p>
           </div>
-          <button onClick={() => onSelect(room)} className={selected ? 'btn-secondary !px-4 !py-2 !text-xs' : 'btn-primary !px-4 !py-2 !text-xs'}>
-            {selected ? 'Selected' : 'Select Room'}
-          </button>
+          <div className="flex flex-col items-end gap-1">
+            {problem && <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300">{problem}</p>}
+            <button
+              onClick={() => onSelect(room)}
+              disabled={!!problem}
+              className={selected ? 'btn-secondary !px-4 !py-2 !text-xs' : 'btn-primary !px-4 !py-2 !text-xs'}
+            >
+              {problem ? 'Unavailable' : selected ? 'Selected' : 'Select Room'}
+            </button>
+          </div>
         </div>
       </div>
     </div>

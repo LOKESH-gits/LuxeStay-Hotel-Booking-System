@@ -6,6 +6,7 @@ import HotelCard from '../components/hotels/HotelCard'
 import HotelCardSkeleton from '../components/hotels/HotelCardSkeleton'
 import ErrorState from '../components/ui/ErrorState'
 import { getFeaturedHotels, getStartingPrices } from '../services/hotelService'
+import { DESTINATION_PHOTOS } from '../lib/images'
 
 const destinations = [
   { city: 'Goa', tagline: 'Beach resorts & backwaters', img: 'palm-cove' },
@@ -126,7 +127,7 @@ export default function Landing() {
               className="group relative aspect-[3/4] overflow-hidden rounded-xl2 shadow-card"
             >
               <img
-                src={`https://picsum.photos/seed/${d.img}-dest/500/700`}
+                src={DESTINATION_PHOTOS[d.city]}
                 alt={d.city}
                 loading="lazy"
                 className="h-full w-full object-cover transition duration-500 group-hover:scale-110"
@@ -167,7 +168,7 @@ export default function Landing() {
 
           {status === 'empty' && (
             <div className="col-span-full">
-              <ErrorState message="No hotels are live yet — run supabase-seed.sql to add sample data." />
+              <ErrorState message="No hotels are live yet — add hotels from the admin panel or run supabase-seed.sql." />
             </div>
           )}
 

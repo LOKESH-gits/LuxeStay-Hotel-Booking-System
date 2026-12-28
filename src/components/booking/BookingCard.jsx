@@ -2,9 +2,9 @@ import { Link } from 'react-router-dom'
 import { Calendar, Users, MapPin, Star } from 'lucide-react'
 import { formatCurrency, formatDate, STATUS_STYLES } from '../../utils/format'
 
-export default function BookingCard({ booking, onCancel, onReview, cancelling }) {
+export default function BookingCard({ booking, onCancel, onReview, cancelling, reviewed = false }) {
   const canCancel = booking.status === 'pending' || booking.status === 'confirmed'
-  const canReview = booking.status === 'completed'
+  const canReview = booking.status === 'completed' && !reviewed
 
   return (
     <div className="card-surface flex flex-col gap-4 p-4 sm:flex-row">
@@ -41,6 +41,11 @@ export default function BookingCard({ booking, onCancel, onReview, cancelling })
             <Link to={`/confirmation/${booking.booking_reference}`} className="btn-secondary !px-3 !py-1.5 !text-xs">
               View Booking
             </Link>
+            {booking.status === 'completed' && reviewed && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-pine-50 px-3 py-1.5 text-xs font-semibold text-pine-600 dark:bg-pine-700/30 dark:text-pine-200">
+                <Star size={12} fill="currentColor" /> Reviewed
+              </span>
+            )}
             {canReview && (
               <button onClick={() => onReview(booking)} className="btn-secondary !px-3 !py-1.5 !text-xs">
                 <Star size={13} /> Write Review

@@ -112,7 +112,7 @@ export async function getRoomsSummary(hotelIds) {
   if (!hotelIds?.length) return { data: {}, error: null }
   const { data, error } = await supabase
     .from('rooms')
-    .select('hotel_id, price_per_night, room_type')
+    .select('hotel_id, price_per_night, room_type, capacity')
     .in('hotel_id', hotelIds)
     .eq('is_available', true)
 
@@ -121,11 +121,12 @@ export async function getRoomsSummary(hotelIds) {
   const summary = {}
   for (const room of data) {
     if (!summary[room.hotel_id]) {
-      summary[room.hotel_id] = { minPrice: room.price_per_night, roomTypes: new Set() }
+      summary[room.hotel_id] = { minPrice: room.price_per_night, roomTypes: new Set(), maxCapacity: 0 }
     }
     const entry = summary[room.hotel_id]
     if (room.price_per_night < entry.minPrice) entry.minPrice = room.price_per_night
     entry.roomTypes.add(room.room_type)
+    entry.maxCapacity = Math.max(entry.maxCapacity, room.capacity || 0)
   }
   return { data: summary, error: null }
 }

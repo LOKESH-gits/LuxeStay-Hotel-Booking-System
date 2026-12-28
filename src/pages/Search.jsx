@@ -8,6 +8,7 @@ import SearchPanel from '../components/hotels/SearchPanel'
 import EmptyState from '../components/ui/EmptyState'
 import ErrorState from '../components/ui/ErrorState'
 import { searchHotels, getRoomsSummary } from '../services/hotelService'
+import { formatDate } from '../utils/format'
 
 const SORT_OPTIONS = [
   { value: 'recommended', label: 'Recommended' },
@@ -22,6 +23,8 @@ export default function Search() {
   const checkIn = searchParams.get('checkIn')
   const checkOut = searchParams.get('checkOut')
   const guests = searchParams.get('guests')
+
+  const carryQuery = checkIn && checkOut ? `?${new URLSearchParams({ checkIn, checkOut, guests: guests || '2' }).toString()}` : ''
 
   const [status, setStatus] = useState('loading')
   const [hotels, setHotels] = useState([])
@@ -56,6 +59,7 @@ export default function Search() {
       if (filters.hotelType && h.hotel_type !== filters.hotelType) return false
       if (filters.amenities?.length && !filters.amenities.every((a) => h.amenities?.includes(a))) return false
 
+      if (guests && summary && summary.maxCapacity < Number(guests)) return false
       if (!summary) return !filters.minPrice && !filters.maxPrice && !filters.roomTypes?.length
       if (filters.minPrice && summary.minPrice < Number(filters.minPrice)) return false
       if (filters.maxPrice && summary.minPrice > Number(filters.maxPrice)) return false
@@ -77,7 +81,7 @@ export default function Search() {
         break
     }
     return list
-  }, [hotels, roomsSummary, filters, sort])
+  }, [hotels, roomsSummary, filters, sort, guests])
 
   function clearFilters() {
     setFilters({ minPrice: '', maxPrice: '', minRating: null, hotelType: null, roomTypes: [], amenities: [] })
@@ -95,7 +99,7 @@ export default function Search() {
             {city ? `Hotels in ${city}` : 'All hotels'}
           </h1>
           <p className="text-xs text-ink-400 dark:text-ivory-400/60">
-            {checkIn && checkOut ? `${checkIn} → ${checkOut} · ${guests || 1} guest(s)` : 'Pick your dates on a hotel page'}
+            {checkIn && checkOut ? `${formatDate(checkIn)} → ${formatDate(checkOut)} · ${guests || 1} guest(s)` : 'Pick your dates on a hotel page'}
             {status === 'success' && ` · ${filtered.length} result${filtered.length === 1 ? '' : 's'}`}
           </p>
         </div>
@@ -128,7 +132,7 @@ export default function Search() {
             <EmptyState
               icon={SearchX}
               title="No hotels found"
-              description="Try a different destination, or run supabase-seed.sql if this is a fresh project."
+              description="Try a different destination, or clear the destination to see every hotel."
             />
           )}
 
@@ -144,7 +148,7 @@ export default function Search() {
           {status === 'success' && filtered.length > 0 && (
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {filtered.map((hotel) => (
-                <HotelCard key={hotel.id} hotel={hotel} startingPrice={roomsSummary[hotel.id]?.minPrice} />
+                <HotelCard key={hotel.id} hotel={hotel} startingPrice={roomsSummary[hotel.id]?.minPrice} query={carryQuery} />
               ))}
             </div>
           )}

@@ -1,4 +1,6 @@
 import { Link } from 'react-router-dom'
+import { isDemoMode } from '../../lib/supabaseClient'
+import { resetDemoData } from '../../lib/demo/demoClient'
 
 export default function Footer() {
   return (
@@ -47,6 +49,23 @@ export default function Footer() {
       <div className="mx-auto mt-10 max-w-7xl border-t border-ink-100/60 px-4 pt-6 text-xs text-ink-300 dark:border-ink-600 dark:text-ivory-400/40 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <span>© {new Date().getFullYear()} LuxeStay. All rights reserved.</span>
+          {isDemoMode && (
+            <span>
+              Demo mode · data is saved in this browser ·{' '}
+              <button
+                type="button"
+                onClick={() => {
+                  if (window.confirm('Reset all demo data (bookings, accounts, edits) to the original seed?')) {
+                    resetDemoData()
+                    window.location.reload()
+                  }
+                }}
+                className="font-medium text-brass-500 hover:underline"
+              >
+                Reset demo data
+              </button>
+            </span>
+          )}
           <span>Designed & built by LOKESH B</span>
         </div>
       </div>

@@ -2,9 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Building2, BedDouble, CalendarCheck, IndianRupee, Clock3, CheckCircle2, XCircle, TrendingUp,
 } from 'lucide-react'
-import {
-  ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid, BarChart, Bar,
-} from 'recharts'
+import { LineSeries, BarSeries } from '../../components/admin/MiniCharts'
 import PageLoader from '../../components/ui/PageLoader'
 import ErrorState from '../../components/ui/ErrorState'
 import StatCard from '../../components/admin/StatCard'
@@ -78,15 +76,7 @@ export default function Dashboard() {
           {chartData.length === 0 ? (
             <p className="py-8 text-center text-sm text-ink-400 dark:text-ivory-400/60">No bookings yet in this window.</p>
           ) : (
-            <ResponsiveContainer width="100%" height={240}>
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E9EE" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="bookings" stroke="#B08D57" strokeWidth={2} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
+            <LineSeries data={chartData.map((d) => ({ label: d.label, value: d.bookings }))} name="Bookings" />
           )}
         </div>
 
@@ -97,15 +87,7 @@ export default function Dashboard() {
           {chartData.length === 0 ? (
             <p className="py-8 text-center text-sm text-ink-400 dark:text-ivory-400/60">No revenue yet in this window.</p>
           ) : (
-            <ResponsiveContainer width="100%" height={240}>
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E4E9EE" />
-                <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-                <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `₹${v / 1000}k`} />
-                <Tooltip formatter={(v) => formatCurrency(v)} />
-                <Bar dataKey="revenue" fill="#1F4B43" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <BarSeries data={chartData.map((d) => ({ label: d.label, value: d.revenue }))} yFormat={(v) => `₹${Math.round(v / 1000)}k`} tooltipFormat={(v) => formatCurrency(v)} />
           )}
         </div>
 

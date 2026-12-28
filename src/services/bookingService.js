@@ -56,6 +56,12 @@ export async function getMyBookings(userId) {
   return { data: data ?? [], error }
 }
 
+// Booking ids the user has already reviewed (one review per booking).
+export async function getMyReviewedBookingIds(userId) {
+  const { data, error } = await supabase.from('reviews').select('booking_id').eq('user_id', userId)
+  return { data: new Set((data ?? []).map((r) => r.booking_id)), error }
+}
+
 export async function getBookingByReference(reference) {
   const { data, error } = await supabase
     .from('bookings')
